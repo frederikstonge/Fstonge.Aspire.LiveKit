@@ -6,6 +6,10 @@
           "type": "string",
           "x-yaml-omitempty": true
         },
+        "block_private_addresses": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
+        },
         "bucket": {
           "type": "string",
           "x-yaml-omitempty": true
@@ -40,6 +44,10 @@
         },
         "account_name": {
           "type": "string",
+          "x-yaml-omitempty": true
+        },
+        "block_private_addresses": {
+          "type": "boolean",
           "x-yaml-omitempty": true
         },
         "container_name": {
@@ -265,6 +273,10 @@
     },
     "GCPConfig_98c10ea2fd83": {
       "properties": {
+        "block_private_addresses": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
+        },
         "bucket": {
           "type": "string",
           "x-yaml-omitempty": true
@@ -329,6 +341,10 @@
     },
     "OCIConfig_6ff1df399e58": {
       "properties": {
+        "block_private_addresses": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
+        },
         "bucket": {
           "type": "string",
           "x-yaml-omitempty": true
@@ -528,6 +544,10 @@
           "type": "string",
           "x-yaml-omitempty": true
         },
+        "block_private_addresses": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
+        },
         "bucket": {
           "type": "string",
           "x-yaml-omitempty": true
@@ -714,6 +734,9 @@
       ],
       "x-yaml-omitempty": true
     },
+    "block_private_storage_addresses": {
+      "type": "boolean"
+    },
     "chrome_flags": {
       "additionalProperties": {},
       "type": "object"
@@ -822,10 +845,16 @@
         }
       ]
     },
+    "s3_allow_request_assume_role_arn": {
+      "type": "boolean"
+    },
     "s3_allow_request_assume_role_external_id": {
       "type": "boolean"
     },
     "s3_assume_role_arn": {
+      "type": "string"
+    },
+    "s3_assume_role_endpoint": {
       "type": "string"
     },
     "s3_assume_role_external_id": {

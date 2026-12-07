@@ -226,6 +226,25 @@
           "type": "boolean",
           "x-yaml-omitempty": true
         },
+        "external_ip_retries": {
+          "type": "integer",
+          "x-yaml-omitempty": true
+        },
+        "external_ip_retry_interval": {
+          "format": "duration",
+          "type": "string",
+          "x-yaml-omitempty": true
+        },
+        "external_ip_stun_timeout": {
+          "format": "duration",
+          "type": "string",
+          "x-yaml-omitempty": true
+        },
+        "external_ip_validation_timeout": {
+          "format": "duration",
+          "type": "string",
+          "x-yaml-omitempty": true
+        },
         "force_tcp": {
           "type": "boolean",
           "x-yaml-omitempty": true
@@ -426,6 +445,10 @@
     "api_secret": {
       "type": "string"
     },
+    "block_internal_srt_pull": {
+      "type": "boolean",
+      "x-yaml-omitempty": true
+    },
     "cpu_cost": {
       "$ref": "#/$defs/CPUCostConfig_c7c147f62cdb"
     },
@@ -487,6 +510,10 @@
     },
     "service_name": {
       "type": "string"
+    },
+    "url_pull_proxy": {
+      "type": "string",
+      "x-yaml-omitempty": true
     },
     "whip_port": {
       "type": "integer"

@@ -20,6 +20,9 @@ public sealed class LiveKitEgressUpstreamConfiguration
     [YamlMember(Alias = "backup")]
     public StorageConfig Backup { get; set; } = new();
 
+    [YamlMember(Alias = "block_private_storage_addresses")]
+    public bool? BlockPrivateStorageAddresses { get; set; }
+
     [YamlMember(Alias = "chrome_flags")]
     public Dictionary<string, object?>? ChromeFlags { get; set; }
 
@@ -98,11 +101,17 @@ public sealed class LiveKitEgressUpstreamConfiguration
     [YamlMember(Alias = "redis")]
     public RedisConfig Redis { get; set; } = new();
 
+    [YamlMember(Alias = "s3_allow_request_assume_role_arn")]
+    public bool? S3AllowRequestAssumeRoleArn { get; set; }
+
     [YamlMember(Alias = "s3_allow_request_assume_role_external_id")]
     public bool? S3AllowRequestAssumeRoleExternalId { get; set; }
 
     [YamlMember(Alias = "s3_assume_role_arn")]
     public string? S3AssumeRoleArn { get; set; }
+
+    [YamlMember(Alias = "s3_assume_role_endpoint")]
+    public string? S3AssumeRoleEndpoint { get; set; }
 
     [YamlMember(Alias = "s3_assume_role_external_id")]
     public string? S3AssumeRoleExternalId { get; set; }
@@ -141,6 +150,9 @@ public sealed class AliOSSConfig
     [YamlMember(Alias = "access_key")]
     public string? AccessKey { get; set; }
 
+    [YamlMember(Alias = "block_private_addresses")]
+    public bool? BlockPrivateAddresses { get; set; }
+
     [YamlMember(Alias = "bucket")]
     public string? Bucket { get; set; }
 
@@ -169,6 +181,9 @@ public sealed class AzureConfig
 
     [YamlMember(Alias = "account_name")]
     public string? AccountName { get; set; }
+
+    [YamlMember(Alias = "block_private_addresses")]
+    public bool? BlockPrivateAddresses { get; set; }
 
     [YamlMember(Alias = "container_name")]
     public string? ContainerName { get; set; }
@@ -335,6 +350,9 @@ public sealed class DebugConfig
 
 public sealed class GCPConfig
 {
+    [YamlMember(Alias = "block_private_addresses")]
+    public bool? BlockPrivateAddresses { get; set; }
+
     [YamlMember(Alias = "bucket")]
     public string? Bucket { get; set; }
 
@@ -376,6 +394,9 @@ public sealed class LatencyConfig
 
 public sealed class OCIConfig
 {
+    [YamlMember(Alias = "block_private_addresses")]
+    public bool? BlockPrivateAddresses { get; set; }
+
     [YamlMember(Alias = "bucket")]
     public string? Bucket { get; set; }
 
@@ -508,6 +529,9 @@ public sealed class S3Config
 
     [YamlMember(Alias = "assume_role_external_id")]
     public string? AssumeRoleExternalId { get; set; }
+
+    [YamlMember(Alias = "block_private_addresses")]
+    public bool? BlockPrivateAddresses { get; set; }
 
     [YamlMember(Alias = "bucket")]
     public string? Bucket { get; set; }

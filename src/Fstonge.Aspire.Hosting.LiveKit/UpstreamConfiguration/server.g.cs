@@ -89,6 +89,9 @@ public sealed class LiveKitServerUpstreamConfiguration
     [YamlMember(Alias = "sip")]
     public SIPConfig Sip { get; set; } = new();
 
+    [YamlMember(Alias = "token_revocation")]
+    public TokenRevocationConfig TokenRevocation { get; set; } = new();
+
     [YamlMember(Alias = "trace")]
     public TracingConfig Trace { get; set; } = new();
 
@@ -423,6 +426,9 @@ public sealed class FilterParams_839ac4a561cb
 
 public sealed class FlexFECConfig
 {
+    [YamlMember(Alias = "downstream_enabled")]
+    public bool? DownstreamEnabled { get; set; }
+
     [YamlMember(Alias = "upstream_enabled")]
     public bool? UpstreamEnabled { get; set; }
 
@@ -692,6 +698,16 @@ public sealed class NodeStatsConfig
 
 }
 
+public sealed class Output
+{
+    [YamlMember(Alias = "config")]
+    public object? Config { get; set; }
+
+    [YamlMember(Alias = "storage")]
+    public StorageConfig? Storage { get; set; }
+
+}
+
 public sealed class PLIThrottleConfig
 {
     [YamlMember(Alias = "high_quality")]
@@ -731,6 +747,28 @@ public sealed class PacketGroupConfig
 
     [YamlMember(Alias = "min_packets")]
     public long? MinPackets { get; set; }
+
+}
+
+public sealed class ParticipantEgressConfig
+{
+    [YamlMember(Alias = "capturedata")]
+    public bool? Capturedata { get; set; }
+
+    [YamlMember(Alias = "encoding")]
+    public object? Encoding { get; set; }
+
+    [YamlMember(Alias = "outputs")]
+    public List<Output?>? Outputs { get; set; }
+
+    [YamlMember(Alias = "preferscreenshare")]
+    public bool? Preferscreenshare { get; set; }
+
+    [YamlMember(Alias = "storage")]
+    public StorageConfig? Storage { get; set; }
+
+    [YamlMember(Alias = "webhooks")]
+    public List<WebhookConfig?>? Webhooks { get; set; }
 
 }
 
@@ -843,6 +881,9 @@ public sealed class PrometheusConfig
 
     [YamlMember(Alias = "port")]
     public long? Port { get; set; }
+
+    [YamlMember(Alias = "room_exclude_regex")]
+    public string? RoomExcludeRegex { get; set; }
 
     [YamlMember(Alias = "username")]
     public string? Username { get; set; }
@@ -1285,8 +1326,17 @@ public sealed class RoomEgress
     [YamlMember(Alias = "participant")]
     public AutoParticipantEgress? Participant { get; set; }
 
+    [YamlMember(Alias = "participantegress")]
+    public ParticipantEgressConfig? Participantegress { get; set; }
+
     [YamlMember(Alias = "room")]
     public RoomCompositeEgressRequest? Room { get; set; }
+
+    [YamlMember(Alias = "roomegress")]
+    public StartEgressRequest? Roomegress { get; set; }
+
+    [YamlMember(Alias = "trackegress")]
+    public TrackEgressConfig? Trackegress { get; set; }
 
     [YamlMember(Alias = "tracks")]
     public AutoTrackEgress? Tracks { get; set; }
@@ -1348,6 +1398,35 @@ public sealed class SignalRelayConfig
 
     [YamlMember(Alias = "stream_buffer_size")]
     public long? StreamBufferSize { get; set; }
+
+}
+
+public sealed class StartEgressRequest
+{
+    [YamlMember(Alias = "encoding")]
+    public object? Encoding { get; set; }
+
+    [YamlMember(Alias = "outputs")]
+    public List<Output?>? Outputs { get; set; }
+
+    [YamlMember(Alias = "roomname")]
+    public string? Roomname { get; set; }
+
+    [YamlMember(Alias = "source")]
+    public object? Source { get; set; }
+
+    [YamlMember(Alias = "storage")]
+    public StorageConfig? Storage { get; set; }
+
+    [YamlMember(Alias = "webhooks")]
+    public List<WebhookConfig?>? Webhooks { get; set; }
+
+}
+
+public sealed class StorageConfig
+{
+    [YamlMember(Alias = "provider")]
+    public object? Provider { get; set; }
 
 }
 
@@ -1525,10 +1604,36 @@ public sealed class TURNServer
 
 }
 
+public sealed class TokenRevocationConfig
+{
+    [YamlMember(Alias = "enabled")]
+    public bool? Enabled { get; set; }
+
+    [YamlMember(Alias = "ttl")]
+    public string? Ttl { get; set; }
+
+}
+
 public sealed class TracingConfig
 {
     [YamlMember(Alias = "jaeger_url")]
     public string? JaegerUrl { get; set; }
+
+}
+
+public sealed class TrackEgressConfig
+{
+    [YamlMember(Alias = "encoding")]
+    public object? Encoding { get; set; }
+
+    [YamlMember(Alias = "outputs")]
+    public List<Output?>? Outputs { get; set; }
+
+    [YamlMember(Alias = "storage")]
+    public StorageConfig? Storage { get; set; }
+
+    [YamlMember(Alias = "webhooks")]
+    public List<WebhookConfig?>? Webhooks { get; set; }
 
 }
 
