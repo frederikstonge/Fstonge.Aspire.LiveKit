@@ -444,6 +444,10 @@
     },
     "FlexFECConfig_bfcd52241a51": {
       "properties": {
+        "downstream_enabled": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
+        },
         "upstream_enabled": {
           "type": "boolean",
           "x-yaml-omitempty": true
@@ -832,6 +836,24 @@
       },
       "type": "object"
     },
+    "Output_f37e60d9aa68": {
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/isOutput_Config_b1c8e7250848"
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StorageConfig_abf623922d0a"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "PLIThrottleConfig_b10ce7ddbb51": {
       "properties": {
         "high_quality": {
@@ -889,6 +911,56 @@
         "min_packets": {
           "type": "integer",
           "x-yaml-omitempty": true
+        }
+      },
+      "type": "object"
+    },
+    "ParticipantEgressConfig_64314a767bc4": {
+      "properties": {
+        "capturedata": {
+          "type": "boolean"
+        },
+        "encoding": {
+          "$ref": "#/$defs/isParticipantEgressConfig_Encoding_a53393d3747f"
+        },
+        "outputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Output_f37e60d9aa68"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "preferscreenshare": {
+          "type": "boolean"
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StorageConfig_abf623922d0a"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "webhooks": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WebhookConfig_0f037869c736"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -1048,6 +1120,10 @@
         },
         "port": {
           "type": "integer",
+          "x-yaml-omitempty": true
+        },
+        "room_exclude_regex": {
+          "type": "string",
           "x-yaml-omitempty": true
         },
         "username": {
@@ -1760,10 +1836,40 @@
             }
           ]
         },
+        "participantegress": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParticipantEgressConfig_64314a767bc4"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "room": {
           "anyOf": [
             {
               "$ref": "#/$defs/RoomCompositeEgressRequest_e619cc7149e7"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roomegress": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StartEgressRequest_bec65252060d"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trackegress": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrackEgressConfig_77edaaccf0b4"
             },
             {
               "type": "null"
@@ -1855,6 +1961,64 @@
         "stream_buffer_size": {
           "type": "integer",
           "x-yaml-omitempty": true
+        }
+      },
+      "type": "object"
+    },
+    "StartEgressRequest_bec65252060d": {
+      "properties": {
+        "encoding": {
+          "$ref": "#/$defs/isStartEgressRequest_Encoding_8ff07cce9052"
+        },
+        "outputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Output_f37e60d9aa68"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "roomname": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/isStartEgressRequest_Source_d1191c00ebab"
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StorageConfig_abf623922d0a"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "webhooks": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WebhookConfig_0f037869c736"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "StorageConfig_abf623922d0a": {
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/isStorageConfig_Provider_e2abd1b774e8"
         }
       },
       "type": "object"
@@ -2126,11 +2290,69 @@
       },
       "type": "object"
     },
+    "TokenRevocationConfig_396fb6522221": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
+        },
+        "ttl": {
+          "format": "duration",
+          "type": "string",
+          "x-yaml-omitempty": true
+        }
+      },
+      "type": "object"
+    },
     "TracingConfig_7a09b41907e4": {
       "properties": {
         "jaeger_url": {
           "type": "string",
           "x-yaml-omitempty": true
+        }
+      },
+      "type": "object"
+    },
+    "TrackEgressConfig_77edaaccf0b4": {
+      "properties": {
+        "encoding": {
+          "$ref": "#/$defs/isTrackEgressConfig_Encoding_dead6ebaa152"
+        },
+        "outputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Output_f37e60d9aa68"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StorageConfig_abf623922d0a"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "webhooks": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WebhookConfig_0f037869c736"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -2309,9 +2531,15 @@
     "isAutoTrackEgress_Output_e547393ed511": {},
     "isEncodedFileOutput_Output_c602c67f993b": {},
     "isImageOutput_Output_4d70ba3816a6": {},
+    "isOutput_Config_b1c8e7250848": {},
+    "isParticipantEgressConfig_Encoding_a53393d3747f": {},
     "isRoomCompositeEgressRequest_Options_ce96c54feb4c": {},
     "isRoomCompositeEgressRequest_Output_40ac0c2dd842": {},
-    "isSegmentedFileOutput_Output_f812abc32a64": {}
+    "isSegmentedFileOutput_Output_f812abc32a64": {},
+    "isStartEgressRequest_Encoding_8ff07cce9052": {},
+    "isStartEgressRequest_Source_d1191c00ebab": {},
+    "isStorageConfig_Provider_e2abd1b774e8": {},
+    "isTrackEgressConfig_Encoding_dead6ebaa152": {}
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
@@ -2427,6 +2655,10 @@
     },
     "sip": {
       "$ref": "#/$defs/SIPConfig_3d109c2b7c6b",
+      "x-yaml-omitempty": true
+    },
+    "token_revocation": {
+      "$ref": "#/$defs/TokenRevocationConfig_396fb6522221",
       "x-yaml-omitempty": true
     },
     "trace": {
