@@ -3,7 +3,7 @@
     "service": "server",
     "repository": "https://github.com/livekit/livekit.git",
     "branch": "master",
-    "revision": "80cfa6e73f1d4fcbe5ec5e56669e16f5ce42a570",
+    "revision": "6583d407b6dec31fdb5df3108bf32e9393bc8f3b",
     "package": "./pkg/config",
     "type": "Config"
   },
@@ -11,7 +11,7 @@
     "service": "ingress",
     "repository": "https://github.com/livekit/ingress.git",
     "branch": "main",
-    "revision": "b212d73a9392c484050ba994b1b0eaf8cbe50ada",
+    "revision": "f3bac6b3d1291eaf862ec246172625547b2411cb",
     "package": "./pkg/config",
     "type": "Config"
   },
@@ -19,7 +19,7 @@
     "service": "egress",
     "repository": "https://github.com/livekit/egress.git",
     "branch": "main",
-    "revision": "8587ec0a7e44c5f66d0590c03f6ca1402eca2fd3",
+    "revision": "009e1829f09c3dcf05ad5dcad021ca510be089aa",
     "package": "./pkg/config",
     "type": "ServiceConfig"
   },
@@ -27,7 +27,7 @@
     "service": "sip",
     "repository": "https://github.com/livekit/sip.git",
     "branch": "main",
-    "revision": "a26b7342871ee153c200ba95637dee2733f8eff8",
+    "revision": "17645c6cd6f55201b20650b7ca43850ef88fd530",
     "package": "./pkg/config",
     "type": "Config"
   }
