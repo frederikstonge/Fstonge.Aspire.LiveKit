@@ -52,34 +52,42 @@ async function createSession(): Promise<voice.AgentSession> {
   return session;
 }
 
-test('routes chat requests to the configured Azure deployment', async () => {
+test('routes chat requests to the configured Azure v1 deployment', async () => {
   Object.assign(process.env, settings);
-  delete process.env.AZURE_OPENAI_STT_API_VERSION;
-  delete process.env.AZURE_OPENAI_TTS_API_VERSION;
   let requestUrl = '';
   let requestHeaders = new Headers();
+  let requestBody = '';
   globalThis.fetch = async (input, init) => {
     requestUrl = String(input);
     requestHeaders = new Headers(init?.headers);
+    requestBody = String(init?.body);
     return new Response('data: [DONE]\n\n', {
       status: 200,
       headers: { 'content-type': 'text/event-stream' },
     });
   };
 
-  const chatCtx = llm.ChatContext.empty();
-  chatCtx.addMessage({ role: 'user', content: 'Hello' });
-  const session = await createSession();
-  assert.ok(session.llm instanceof openai.LLM);
-  for await (const _chunk of session.llm.chat({ chatCtx })) {
-    // Consume the stream to send the request.
-  }
+  for (const endpoint of [
+    'https://example.openai.azure.com/',
+    'https://example.openai.azure.com/openai/v1',
+    'https://example.openai.azure.com/openai/v1/',
+  ]) {
+    process.env.AZURE_OPENAI_ENDPOINT = endpoint;
+    const chatCtx = llm.ChatContext.empty();
+    chatCtx.addMessage({ role: 'user', content: 'Hello' });
+    const session = await createSession();
+    assert.ok(session.llm instanceof openai.LLM);
+    for await (const _chunk of session.llm.chat({ chatCtx })) {
+      // Consume the stream to send the request.
+    }
 
-  const url = new URL(requestUrl);
-  assert.equal(url.origin, 'https://example.openai.azure.com');
-  assert.equal(url.pathname, '/openai/deployments/custom-deployment/chat/completions');
-  assert.equal(url.searchParams.get('api-version'), '2024-10-21');
-  assert.equal(requestHeaders.get('api-key'), 'test-key');
+    const url = new URL(requestUrl);
+    assert.equal(url.origin, 'https://example.openai.azure.com');
+    assert.equal(url.pathname, '/openai/v1/chat/completions');
+    assert.equal(url.searchParams.has('api-version'), false);
+    assert.equal(requestHeaders.get('authorization'), 'Bearer test-key');
+    assert.equal(JSON.parse(requestBody).model, 'custom-deployment');
+  }
 });
 
 test('rejects a missing or blank Azure setting', async () => {
@@ -96,14 +104,18 @@ test('rejects a missing or blank Azure setting', async () => {
 
 test('routes speech requests to their respective Azure deployments', async () => {
   Object.assign(process.env, settings);
-  const requests: { url: URL; headers: Headers }[] = [];
+  process.env.AZURE_OPENAI_ENDPOINT = 'https://example.openai.azure.com/openai/v1/';
+  const requests: { url: URL; headers: Headers; model?: FormDataEntryValue | null }[] = [];
   globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
     if (url.protocol === 'data:') return originalFetch(input, init);
-    requests.push({ url, headers: new Headers(init?.headers) });
+    const headers = new Headers(init?.headers);
     if (url.pathname.endsWith('/audio/transcriptions')) {
+      const body = await new Response(init?.body, { headers }).formData();
+      requests.push({ url, headers, model: body.get('model') });
       return Response.json({ text: 'Hello' });
     }
+    requests.push({ url, headers });
     return new Response(new Uint8Array(4800), {
       headers: { 'content-type': 'audio/pcm' },
     });
@@ -122,15 +134,16 @@ test('routes speech requests to their respective Azure deployments', async () =>
   assert.ok(audioFrames > 0);
   await textToSpeech.close();
 
-  assert.deepEqual(requests.map(({ url, headers }) => [
-    url.origin, url.pathname, url.searchParams.get('api-version'), headers.get('api-key'),
+  assert.deepEqual(requests.map(({ url, headers, model }) => [
+    url.origin, url.pathname, url.searchParams.get('api-version'),
+    headers.get('api-key'), headers.get('authorization'), model,
   ]), [
-    ['https://example.openai.azure.com', '/openai/deployments/speech-input/audio/transcriptions', '2024-10-21', 'test-key'],
-    ['https://example.openai.azure.com', '/openai/deployments/speech-output/audio/speech', '2024-10-21', 'test-key'],
+    ['https://example.openai.azure.com', '/openai/v1/audio/transcriptions', null, null, 'Bearer test-key', 'speech-input'],
+    ['https://example.openai.azure.com', '/openai/deployments/speech-output/audio/speech', '2024-10-21', 'test-key', null, undefined],
   ]);
 });
 
-test('requires a shared API version and a deployment for each speech service', async () => {
+test('requires a deployment for each speech service and a TTS API version', async () => {
   for (const key of [
     'AZURE_OPENAI_STT_DEPLOYMENT',
     'AZURE_OPENAI_TTS_DEPLOYMENT',

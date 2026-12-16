@@ -28,10 +28,10 @@ function requiredEnv(name: string): string {
   return value;
 }
 
-function createAzureClient(deployment: string, apiVersion: string): AzureOpenAI {
+function createAzureClient(deployment: string, apiVersion: string, endpoint: string): AzureOpenAI {
   return new AzureOpenAI({
     deployment,
-    endpoint: requiredEnv('AZURE_OPENAI_ENDPOINT'),
+    endpoint,
     apiVersion,
     apiKey: requiredEnv('AZURE_OPENAI_API_KEY'),
     maxRetries: 0,
@@ -46,27 +46,30 @@ const agentDefinition = defineAgent<ProcessUserData>({
     log().info({ room: ctx.room.name }, 'Node Agent connected to room');
     await ctx.connect();
 
+    const configuredEndpoint = requiredEnv('AZURE_OPENAI_ENDPOINT').replace(/\/+$/, '');
+    const endpoint = configuredEndpoint.endsWith('/openai/v1')
+      ? `${configuredEndpoint}/`
+      : `${configuredEndpoint}/openai/v1/`;
     const llmDeployment = requiredEnv('AZURE_OPENAI_DEPLOYMENT');
     const session = new voice.AgentSession({
       vad: ctx.proc.userData.vad ?? await silero.VAD.load(),
       stt: new openai.STT({
-        model: 'gpt-4o-mini-transcribe',
+        model: requiredEnv('AZURE_OPENAI_STT_DEPLOYMENT'),
         useRealtime: false,
         apiKey: requiredEnv('AZURE_OPENAI_API_KEY'),
-        client: createAzureClient(
-          requiredEnv('AZURE_OPENAI_STT_DEPLOYMENT'),
-          requiredEnv('OPENAI_API_VERSION'),
-        ),
+        baseURL: endpoint,
       }),
       llm: new openai.LLM({
         model: llmDeployment,
-        client: createAzureClient(llmDeployment, requiredEnv('OPENAI_API_VERSION')),
+        baseURL: endpoint,
+        apiKey: requiredEnv('AZURE_OPENAI_API_KEY'),
       }),
       tts: new openai.TTS({
         model: 'gpt-4o-mini-tts',
         client: createAzureClient(
           requiredEnv('AZURE_OPENAI_TTS_DEPLOYMENT'),
           requiredEnv('OPENAI_API_VERSION'),
+          endpoint.slice(0, -'/openai/v1/'.length),
         ),
       }),
     });

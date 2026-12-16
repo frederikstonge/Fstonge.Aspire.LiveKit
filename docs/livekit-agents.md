@@ -68,18 +68,20 @@ configuration, for example:
   "Parameters": {
     "azure-openai-endpoint": "https://<resource>.openai.azure.com/",
     "azure-openai-deployment": "<model-deployment-name>",
-    "azure-openai-api-version": "<shared-api-version>",
+    "azure-openai-api-version": "<tts-api-version>",
     "azure-openai-stt-deployment": "<speech-to-text-deployment>",
     "azure-openai-tts-deployment": "<text-to-speech-deployment>"
   }
 }
 ```
 
-Use deployment names, which can differ from model names, and an API version
-supported by all three operations. Deploy `gpt-4o-mini-transcribe` for STT and
-`gpt-4o-mini-tts` for TTS in the same Azure OpenAI resource as the LLM. All
-three use the same endpoint, API key, and API version. Both agents use the
-non-realtime transcription endpoint, so they do not provide interim transcripts.
+Use deployment names, which can differ from model names. Deploy
+`gpt-4o-mini-transcribe` for STT and `gpt-4o-mini-tts` for TTS in the same
+resource as the LLM. Set the endpoint to the resource root or its
+`/openai/v1/` URL. The LLM and STT use the v1 API without a dated API version;
+TTS uses the dated API and requires a version supported by the TTS deployment.
+All three share the API key. Both agents use the non-realtime
+transcription endpoint, so they do not provide interim transcripts.
 
 The hosting package also has `WithOpenAiApiKey`, `WithDeepgramApiKey`,
 `WithCartesiaApiKey`, `WithElevenLabsApiKey`, and `WithAnthropicApiKey`

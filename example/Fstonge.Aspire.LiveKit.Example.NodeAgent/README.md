@@ -17,6 +17,8 @@ log forwarder (for example, `30` is Information and `40` is Warning).
    `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`,
    `OPENAI_API_VERSION`, `AZURE_OPENAI_STT_DEPLOYMENT`, and
    `AZURE_OPENAI_TTS_DEPLOYMENT` in the environment or a local `.env` file.
+   The endpoint can be the resource root or its `/openai/v1/` URL.
+   `OPENAI_API_VERSION` is used for TTS, not the v1 LLM or STT.
 
 3. Run in development mode:
    ```bash

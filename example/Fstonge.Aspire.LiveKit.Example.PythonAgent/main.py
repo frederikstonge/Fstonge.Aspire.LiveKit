@@ -40,25 +40,27 @@ async def entrypoint(ctx: JobContext):
     logger.info(f"Connecting to room: {ctx.room.name}")
     await ctx.connect()
 
+    endpoint = required_env("AZURE_OPENAI_ENDPOINT").rstrip("/")
+    if not endpoint.endswith("/openai/v1"):
+        endpoint += "/openai/v1"
+    endpoint += "/"
+
     session = AgentSession(
         vad=ctx.proc.userdata.get("vad") or silero.VAD.load(),
-        stt=openai.STT.with_azure(
-            model="gpt-4o-mini-transcribe",
-            azure_deployment=required_env("AZURE_OPENAI_STT_DEPLOYMENT"),
-            azure_endpoint=required_env("AZURE_OPENAI_ENDPOINT"),
-            api_version=required_env("OPENAI_API_VERSION"),
+        stt=openai.STT(
+            model=required_env("AZURE_OPENAI_STT_DEPLOYMENT"),
+            base_url=endpoint,
             api_key=required_env("AZURE_OPENAI_API_KEY"),
         ),
-        llm=openai.LLM.with_azure(
-            azure_deployment=required_env("AZURE_OPENAI_DEPLOYMENT"),
-            azure_endpoint=required_env("AZURE_OPENAI_ENDPOINT"),
-            api_version=required_env("OPENAI_API_VERSION"),
+        llm=openai.LLM(
+            model=required_env("AZURE_OPENAI_DEPLOYMENT"),
+            base_url=endpoint,
             api_key=required_env("AZURE_OPENAI_API_KEY"),
         ),
         tts=openai.TTS.with_azure(
             model="gpt-4o-mini-tts",
             azure_deployment=required_env("AZURE_OPENAI_TTS_DEPLOYMENT"),
-            azure_endpoint=required_env("AZURE_OPENAI_ENDPOINT"),
+            azure_endpoint=endpoint.removesuffix("/openai/v1/"),
             api_version=required_env("OPENAI_API_VERSION"),
             api_key=required_env("AZURE_OPENAI_API_KEY"),
         ),

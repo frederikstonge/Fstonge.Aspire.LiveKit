@@ -31,10 +31,12 @@ This example demonstrates how to build and run an AI voice assistant using LiveK
    AZURE_OPENAI_API_KEY=your-azure-openai-api-key
    AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
    AZURE_OPENAI_DEPLOYMENT=your-model-deployment
-   OPENAI_API_VERSION=your-supported-api-version
+   OPENAI_API_VERSION=your-tts-api-version
    AZURE_OPENAI_STT_DEPLOYMENT=your-stt-deployment
    AZURE_OPENAI_TTS_DEPLOYMENT=your-tts-deployment
    ```
+   The endpoint can be the resource root or its `/openai/v1/` URL.
+   `OPENAI_API_VERSION` is used for TTS, not the v1 LLM or STT.
 
 4. Run the agent worker in development mode:
    ```bash
