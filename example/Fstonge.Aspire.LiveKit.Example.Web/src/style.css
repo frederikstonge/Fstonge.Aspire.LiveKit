@@ -5,15 +5,15 @@
 }
 
 body { margin: 0; }
-main { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; box-sizing: border-box; }
+.join-page { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; box-sizing: border-box; }
 .join-form { width: min(100%, 25rem); padding: 2rem; border: 1px solid #33425a; border-radius: 1rem; background: #182334; box-sizing: border-box; }
 .eyebrow { color: #80b8ff; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; }
-h1 { margin: .5rem 0; }
-label { display: grid; gap: .5rem; margin-top: 1.25rem; font-weight: 600; }
-input, button { font: inherit; border-radius: .5rem; padding: .75rem; }
-input { background: #101724; border: 1px solid #52637c; color: inherit; }
-button { width: 100%; margin-top: 1.5rem; border: 0; background: #80b8ff; color: #101724; font-weight: 700; cursor: pointer; }
-button:disabled { opacity: .6; cursor: wait; }
+.join-form h1 { margin: .5rem 0; }
+.join-form label { display: grid; gap: .5rem; margin-top: 1.25rem; font-weight: 600; }
+.join-form input, .join-form button { font: inherit; border-radius: .5rem; padding: .75rem; }
+.join-form input { background: #101724; border: 1px solid #52637c; color: inherit; }
+.join-form button { width: 100%; margin-top: 1.5rem; border: 0; background: #80b8ff; color: #101724; font-weight: 700; cursor: pointer; }
+.join-form button:disabled { opacity: .6; cursor: wait; }
 .error, .room-error { color: #ffb4ab; }
 .room-error { padding: .75rem; background: #431e22; }
 [data-lk-theme] { height: 100vh; }

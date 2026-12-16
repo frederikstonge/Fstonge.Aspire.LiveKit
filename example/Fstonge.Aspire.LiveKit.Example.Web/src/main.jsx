@@ -56,7 +56,7 @@ function App() {
   }
 
   return (
-    <main>
+    <main className="join-page">
       <form onSubmit={join} className="join-form">
         <p className="eyebrow">Aspire + LiveKit</p>
         <h1>Join a room</h1>
