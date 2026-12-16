@@ -2,3 +2,4 @@ livekit-agents~=1.3.12
 livekit-plugins-openai~=1.3.12
 livekit-plugins-silero~=1.3.12
 python-dotenv~=1.2.4
+httpx>=0.27
