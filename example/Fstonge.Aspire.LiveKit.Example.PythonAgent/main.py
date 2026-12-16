@@ -1,4 +1,5 @@
 import logging
+import os
 from dotenv import load_dotenv
 
 from livekit import agents
@@ -18,6 +19,13 @@ logger = logging.getLogger("livekit-voice-agent")
 server = AgentServer()
 
 
+def required_env(name: str) -> str:
+    value = os.environ.get(name)
+    if not value or not value.strip():
+        raise ValueError(f"{name} must be configured")
+    return value
+
+
 def prewarm(proc: JobProcess):
     """Preload models before handling incoming jobs for reduced latency."""
     proc.userdata["vad"] = silero.VAD.load()
@@ -34,9 +42,26 @@ async def entrypoint(ctx: JobContext):
 
     session = AgentSession(
         vad=ctx.proc.userdata.get("vad") or silero.VAD.load(),
-        stt=openai.STT(),
-        llm=openai.LLM(model="gpt-4o-mini"),
-        tts=openai.TTS(),
+        stt=openai.STT.with_azure(
+            model="gpt-4o-mini-transcribe",
+            azure_deployment=required_env("AZURE_OPENAI_STT_DEPLOYMENT"),
+            azure_endpoint=required_env("AZURE_OPENAI_ENDPOINT"),
+            api_version=required_env("OPENAI_API_VERSION"),
+            api_key=required_env("AZURE_OPENAI_API_KEY"),
+        ),
+        llm=openai.LLM.with_azure(
+            azure_deployment=required_env("AZURE_OPENAI_DEPLOYMENT"),
+            azure_endpoint=required_env("AZURE_OPENAI_ENDPOINT"),
+            api_version=required_env("OPENAI_API_VERSION"),
+            api_key=required_env("AZURE_OPENAI_API_KEY"),
+        ),
+        tts=openai.TTS.with_azure(
+            model="gpt-4o-mini-tts",
+            azure_deployment=required_env("AZURE_OPENAI_TTS_DEPLOYMENT"),
+            azure_endpoint=required_env("AZURE_OPENAI_ENDPOINT"),
+            api_version=required_env("OPENAI_API_VERSION"),
+            api_key=required_env("AZURE_OPENAI_API_KEY"),
+        ),
     )
 
     agent = Agent(

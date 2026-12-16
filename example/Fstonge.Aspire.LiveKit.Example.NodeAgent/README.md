@@ -13,18 +13,17 @@ log forwarder (for example, `30` is Information and `40` is Warning).
    npm install
    ```
 
-2. Run in development mode:
+2. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`,
+   `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`,
+   `OPENAI_API_VERSION`, `AZURE_OPENAI_STT_DEPLOYMENT`, and
+   `AZURE_OPENAI_TTS_DEPLOYMENT` in the environment or a local `.env` file.
+
+3. Run in development mode:
    ```bash
    npm run dev
    ```
 
 ## Aspire Orchestration
 
-In your `AppHost.cs`:
-
-```csharp
-var openAiKey = builder.AddParameter("openai-api-key", secret: true);
-
-var agent = livekit.AddNpmAgent("node-agent", "../Fstonge.Aspire.LiveKit.Example.NodeAgent")
-    .WithOpenAiApiKey(openAiKey);
-```
+The example AppHost passes these settings through Aspire parameters. See the
+[agents guide](../../docs/livekit-agents.md) for configuration instructions.

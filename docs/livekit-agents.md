@@ -11,31 +11,44 @@ For the LiveKit server and shared Redis setup, start with the
 ## Configure an agent in the AppHost
 
 Add the hosting package namespace and register your LiveKit server as usual.
-Create provider API keys as secret Aspire parameters, then pass the required
-key to each agent:
+The example agents use Azure OpenAI for the LLM and speech. Create the API key
+as a secret Aspire parameter and pass the deployment settings to each agent:
 
 ```csharp
 var redis = builder.AddRedis("redis");
 var livekit = builder.AddLiveKitServer("livekit")
     .WithLiveKitServerRedis(redis);
 
-var openAiKey = builder.AddParameter("openai-api-key", secret: true);
+var azureKey = builder.AddParameter("azure-openai-api-key", secret: true);
+var azureEndpoint = builder.AddParameter("azure-openai-endpoint");
+var azureDeployment = builder.AddParameter("azure-openai-deployment");
+var azureApiVersion = builder.AddParameter("azure-openai-api-version");
+var azureSttDeployment = builder.AddParameter("azure-openai-stt-deployment");
+var azureTtsDeployment = builder.AddParameter("azure-openai-tts-deployment");
 
 var pythonAgent = livekit.AddPythonAgent(
         "python-voice-agent",
         "../Fstonge.Aspire.LiveKit.Example.PythonAgent",
         scriptPath: "main.py")
-    .WithOpenAiApiKey(openAiKey);
+    .WithEnvironment("AZURE_OPENAI_API_KEY", azureKey)
+    .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureEndpoint)
+    .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureDeployment)
+    .WithEnvironment("OPENAI_API_VERSION", azureApiVersion)
+    .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureSttDeployment)
+    .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureTtsDeployment);
 
-var nodeAgent = livekit.AddNodeAgent(
+var nodeAgent = livekit.AddNpmAgent(
         "node-voice-agent",
-        "../Fstonge.Aspire.LiveKit.Example.NodeAgent",
-        scriptPath: "agent.js")
-    .WithOpenAiApiKey(openAiKey);
+        "../Fstonge.Aspire.LiveKit.Example.NodeAgent")
+    .WithEnvironment("AZURE_OPENAI_API_KEY", azureKey)
+    .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureEndpoint)
+    .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureDeployment)
+    .WithEnvironment("OPENAI_API_VERSION", azureApiVersion)
+    .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureSttDeployment)
+    .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureTtsDeployment);
 ```
 
-Add only the agent resources you intend to run. The API key parameter is
-required only if one or more agents need it. Keep provider keys in Aspire
+Add only the agent resources you intend to run. Keep provider keys in Aspire
 secret parameters or another secret store; do not put real keys in source
 control or pass them to browser clients.
 
@@ -43,14 +56,34 @@ For local development, set the secret in the AppHost project's user secrets
 from the repository root:
 
 ```powershell
-dotnet user-secrets set "Parameters:openai-api-key" "<your-openai-api-key>" `
+dotnet user-secrets set "Parameters:azure-openai-api-key" "<your-azure-openai-api-key>" `
   --project example/Fstonge.Aspire.LiveKit.Example.AppHost
 ```
 
-Replace the parameter name and value for other providers. The hosting package
-also has `WithDeepgramApiKey`, `WithCartesiaApiKey`, `WithElevenLabsApiKey`,
-and `WithAnthropicApiKey` helpers. They inject the corresponding provider
-environment variable into the agent.
+Set the remaining parameters through the Aspire dashboard or AppHost
+configuration, for example:
+
+```json
+{
+  "Parameters": {
+    "azure-openai-endpoint": "https://<resource>.openai.azure.com/",
+    "azure-openai-deployment": "<model-deployment-name>",
+    "azure-openai-api-version": "<shared-api-version>",
+    "azure-openai-stt-deployment": "<speech-to-text-deployment>",
+    "azure-openai-tts-deployment": "<text-to-speech-deployment>"
+  }
+}
+```
+
+Use deployment names, which can differ from model names, and an API version
+supported by all three operations. Deploy `gpt-4o-mini-transcribe` for STT and
+`gpt-4o-mini-tts` for TTS in the same Azure OpenAI resource as the LLM. All
+three use the same endpoint, API key, and API version. Both agents use the
+non-realtime transcription endpoint, so they do not provide interim transcripts.
+
+The hosting package also has `WithOpenAiApiKey`, `WithDeepgramApiKey`,
+`WithCartesiaApiKey`, `WithElevenLabsApiKey`, and `WithAnthropicApiKey`
+helpers for agents that use those providers.
 
 ## Choose how the agent runs
 
@@ -95,7 +128,12 @@ var pythonAgent = livekit.AddAgentDockerfile(
         "python-docker-agent",
         "../Fstonge.Aspire.LiveKit.Example.PythonAgent",
         dockerfilePath: "Dockerfile")
-    .WithOpenAiApiKey(openAiKey);
+    .WithEnvironment("AZURE_OPENAI_API_KEY", azureKey)
+    .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureEndpoint)
+    .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureDeployment)
+    .WithEnvironment("OPENAI_API_VERSION", azureApiVersion)
+    .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureSttDeployment)
+    .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureTtsDeployment);
 ```
 
 The context path must contain the Docker build context and the Dockerfile. For
@@ -149,7 +187,8 @@ Set either `EnablePythonAgent` or `EnableNodeAgent` to `true` to run that
 agent. Set `UseDockerImage` to `true` to build from its Dockerfile; set it to
 `false` to run the process directly on the host. The example's
 `appsettings.Development.json` enables both agents in Docker by default. Supply
-the `openai-api-key` secret before starting the AppHost.
+the Azure OpenAI secret and all deployment and API version parameters before
+starting the AppHost.
 
 Run the AppHost from the repository root:
 

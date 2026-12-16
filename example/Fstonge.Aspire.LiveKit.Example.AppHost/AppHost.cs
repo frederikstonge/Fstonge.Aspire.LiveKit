@@ -76,7 +76,12 @@ var enableNodeAgent = builder.Configuration.GetValue<bool>("LiveKit:EnableNodeAg
 
 if (enablePythonAgent || enableNodeAgent)
 {
-    var openAiKey = builder.AddParameter("openai-api-key", secret: true);
+    var azureOpenAiKey = builder.AddParameter("azure-openai-api-key", secret: true);
+    var azureOpenAiEndpoint = builder.AddParameter("azure-openai-endpoint");
+    var azureOpenAiDeployment = builder.AddParameter("azure-openai-deployment");
+    var azureOpenAiApiVersion = builder.AddParameter("azure-openai-api-version");
+    var azureOpenAiSttDeployment = builder.AddParameter("azure-openai-stt-deployment");
+    var azureOpenAiTtsDeployment = builder.AddParameter("azure-openai-tts-deployment");
     var useDockerImage = builder.Configuration.GetValue<bool>("LiveKit:UseDockerImage", false);
 
     if (enablePythonAgent)
@@ -87,7 +92,12 @@ if (enablePythonAgent || enableNodeAgent)
                 "python-docker-voice-agent",
                 "../Fstonge.Aspire.LiveKit.Example.PythonAgent",
                 dockerfilePath: "Dockerfile")
-                .WithOpenAiApiKey(openAiKey)
+                .WithEnvironment("AZURE_OPENAI_API_KEY", azureOpenAiKey)
+                .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureOpenAiEndpoint)
+                .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureOpenAiDeployment)
+                .WithEnvironment("OPENAI_API_VERSION", azureOpenAiApiVersion)
+                .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureOpenAiSttDeployment)
+                .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureOpenAiTtsDeployment)
                 .WithAgentStructuredLogs()
                 .WithTags("agents");
         }
@@ -97,7 +107,12 @@ if (enablePythonAgent || enableNodeAgent)
             "python-voice-agent",
             "../Fstonge.Aspire.LiveKit.Example.PythonAgent",
             scriptPath: "main.py")
-            .WithOpenAiApiKey(openAiKey)
+            .WithEnvironment("AZURE_OPENAI_API_KEY", azureOpenAiKey)
+            .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureOpenAiEndpoint)
+            .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureOpenAiDeployment)
+            .WithEnvironment("OPENAI_API_VERSION", azureOpenAiApiVersion)
+            .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureOpenAiSttDeployment)
+            .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureOpenAiTtsDeployment)
             .WithAgentStructuredLogs()
             .WithTags("agents");
         }
@@ -111,7 +126,12 @@ if (enablePythonAgent || enableNodeAgent)
                 "node-docker-voice-agent",
                 "../Fstonge.Aspire.LiveKit.Example.NodeAgent",
                 dockerfilePath: "Dockerfile")
-                .WithOpenAiApiKey(openAiKey)
+                .WithEnvironment("AZURE_OPENAI_API_KEY", azureOpenAiKey)
+                .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureOpenAiEndpoint)
+                .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureOpenAiDeployment)
+                .WithEnvironment("OPENAI_API_VERSION", azureOpenAiApiVersion)
+                .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureOpenAiSttDeployment)
+                .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureOpenAiTtsDeployment)
                 .WithAgentStructuredLogs()
                 .WithTags("agents");
         }
@@ -120,7 +140,12 @@ if (enablePythonAgent || enableNodeAgent)
             livekit.AddNpmAgent(
                 "node-voice-agent",
                 "../Fstonge.Aspire.LiveKit.Example.NodeAgent")
-                .WithOpenAiApiKey(openAiKey)
+                .WithEnvironment("AZURE_OPENAI_API_KEY", azureOpenAiKey)
+                .WithEnvironment("AZURE_OPENAI_ENDPOINT", azureOpenAiEndpoint)
+                .WithEnvironment("AZURE_OPENAI_DEPLOYMENT", azureOpenAiDeployment)
+                .WithEnvironment("OPENAI_API_VERSION", azureOpenAiApiVersion)
+                .WithEnvironment("AZURE_OPENAI_STT_DEPLOYMENT", azureOpenAiSttDeployment)
+                .WithEnvironment("AZURE_OPENAI_TTS_DEPLOYMENT", azureOpenAiTtsDeployment)
                 .WithAgentStructuredLogs()
                 .WithTags("agents");
         }
