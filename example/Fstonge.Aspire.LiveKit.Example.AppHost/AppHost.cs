@@ -1,5 +1,6 @@
 using Aspire.Hosting;
 using Microsoft.Extensions.Configuration;
+using System.Net;
 
 #pragma warning disable ASPIRERESOURCETRAITS001
 
@@ -16,6 +17,17 @@ var livekit = builder.AddLiveKitServer("livekit")
         config.LogLevel = "info";
     })
     .WithTags("livekit");
+
+var advertisedIp = builder.Configuration["LiveKit:AdvertisedIp"];
+if (!string.IsNullOrWhiteSpace(advertisedIp))
+{
+    if (!IPAddress.TryParse(advertisedIp, out _))
+    {
+        throw new InvalidOperationException("LiveKit:AdvertisedIp must be a valid IP address.");
+    }
+
+    livekit.WithArgs("--node-ip", advertisedIp);
+}
 
 livekit.AddIngress(
     "ingress",
@@ -123,5 +135,11 @@ var apiService = builder.AddDotnetProject(
     .WaitFor(livekit)
     .WithHttpHealthCheck("/health")
     .WithTags("backend");
+
+builder.AddViteApp("web", "../Fstonge.Aspire.LiveKit.Example.Web")
+    .WithReference(apiService)
+    .WaitFor(apiService)
+    .WithUrlForEndpoint("http", url => url.DisplayText = "Web")
+    .WithTags("frontend");
 
 builder.Build().Run();

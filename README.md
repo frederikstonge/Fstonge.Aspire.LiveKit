@@ -259,6 +259,29 @@ See the [getting-started guide](docs/getting-started.md), the
 The [example AppHost](example/Fstonge.Aspire.LiveKit.Example.AppHost/AppHost.cs)
 shows a working setup.
 
+### React room example
+
+Install the frontend dependencies with `npm install` in
+`example/Fstonge.Aspire.LiveKit.Example.Web`, then start the example AppHost
+with a Development launch profile and open the **web** resource from the
+Aspire dashboard. Enter a room and name
+to join; another browser or an enabled voice agent can join the same room.
+The browser requests microphone permission and the conference controls can
+enable video and screen sharing.
+
+The token endpoint is available only in the API's Development environment and
+is intentionally unauthenticated for local demonstration. Do not expose it to
+untrusted networks or use it in production: implement authentication and
+authorization before issuing tokens in a real application. The returned
+LiveKit URL is intended for a browser on the same machine as the AppHost.
+The Vite API proxy is for local development; production hosting needs its own
+API routing and browser-reachable LiveKit URL.
+
+The AppHost's development settings advertise `127.0.0.1` for browser media.
+Containerized agents cannot use that loopback address. For those, set
+`LiveKit:AdvertisedIp` to an IP reachable by both the browser and agents.
+Network routing and firewall access to the RTC ports are still required.
+
 ## Acknowledgements
 
 A huge thank-you to [Pablo Fuente (@pabloFuente)](https://github.com/pabloFuente)

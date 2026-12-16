@@ -1,0 +1,19 @@
+@baseUrl = http://localhost:5497
+
+### Request a development-only room token
+POST {{baseUrl}}/api/livekit/token
+Content-Type: application/json
+
+{
+  "room": "example-room",
+  "name": "Example participant"
+}
+
+### Invalid request
+POST {{baseUrl}}/api/livekit/token
+Content-Type: application/json
+
+{
+  "room": "",
+  "name": ""
+}
