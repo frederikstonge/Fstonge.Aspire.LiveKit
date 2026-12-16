@@ -25,4 +25,8 @@
     <ProjectReference Include="..\..\src\Fstonge.Aspire.Sdk.LiveKit\Fstonge.Aspire.Sdk.LiveKit.csproj" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <ProjectReference Include="..\..\example\Fstonge.Aspire.LiveKit.Example.ApiService\Fstonge.Aspire.LiveKit.Example.ApiService.csproj" />
+  </ItemGroup>
+
 </Project>

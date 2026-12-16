@@ -9,6 +9,15 @@ Content-Type: application/json
   "name": "Example participant"
 }
 
+### Request a Python agent when this participant creates the room
+POST {{baseUrl}}/api/livekit/token
+Content-Type: application/json
+
+{
+  "room": "support-python-voice-agent-123",
+  "name": "Example participant"
+}
+
 ### Invalid request
 POST {{baseUrl}}/api/livekit/token
 Content-Type: application/json

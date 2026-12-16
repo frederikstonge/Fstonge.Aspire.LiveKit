@@ -158,3 +158,11 @@ containerized agents, like the other resource types in this integration. A
 running agent worker still needs to receive a job in a room; verify that your
 client connects to the same LiveKit server and requests or dispatches the agent
 as appropriate for your LiveKit setup.
+
+The development token endpoint requests the example agents whose full dispatch
+names appear in the room name, using case-sensitive matching. For example,
+`support-python-voice-agent-123` requests `python-voice-agent`; a room name
+containing both `python-voice-agent` and `node-voice-agent` requests both.
+Enable the corresponding agent in the AppHost. LiveKit applies the token's agent
+dispatch configuration only when that participant creates the room; it is ignored
+if the room already exists. Use the dispatch API for an existing room.
