@@ -1193,6 +1193,9 @@ public sealed class RoomAgentDispatch
     [YamlMember(Alias = "threadid")]
     public string? Threadid { get; set; }
 
+    [YamlMember(Alias = "threadsessionchannel")]
+    public long? Threadsessionchannel { get; set; }
+
 }
 
 public sealed class RoomCompositeEgressRequest
