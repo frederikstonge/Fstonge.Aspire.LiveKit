@@ -108,6 +108,9 @@
         "track_cpu_cost": {
           "type": "number"
         },
+        "track_memory_cost": {
+          "type": "number"
+        },
         "web_cpu_cost": {
           "type": "number"
         }

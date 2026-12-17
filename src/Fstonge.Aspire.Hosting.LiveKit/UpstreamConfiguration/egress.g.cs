@@ -243,6 +243,9 @@ public sealed class CPUCostConfig
     [YamlMember(Alias = "track_cpu_cost")]
     public double? TrackCpuCost { get; set; }
 
+    [YamlMember(Alias = "track_memory_cost")]
+    public double? TrackMemoryCost { get; set; }
+
     [YamlMember(Alias = "web_cpu_cost")]
     public double? WebCpuCost { get; set; }
 

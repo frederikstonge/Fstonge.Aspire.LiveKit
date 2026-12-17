@@ -1593,6 +1593,9 @@
         },
         "threadid": {
           "type": "string"
+        },
+        "threadsessionchannel": {
+          "$ref": "#/$defs/ThreadSessionChannel_21e2f498f5e6"
         }
       },
       "type": "object"
@@ -2301,6 +2304,9 @@
         }
       },
       "type": "object"
+    },
+    "ThreadSessionChannel_21e2f498f5e6": {
+      "type": "integer"
     },
     "TokenRevocationConfig_396fb6522221": {
       "properties": {
