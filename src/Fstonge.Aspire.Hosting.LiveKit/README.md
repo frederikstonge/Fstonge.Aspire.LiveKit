@@ -85,7 +85,9 @@ var livekit = builder.AddExternalLiveKitServer(
     livekitApiKey,
     livekitApiSecret);
 
-var api = builder.AddProject<Projects.Api>("api")
+var api = builder.AddDotnetProject(
+    "api", 
+    "../api/api.csproj")
     .WithLiveKitServerReference(livekit, includeCredentials: true);
 ```
 

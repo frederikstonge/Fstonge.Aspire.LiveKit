@@ -26,7 +26,9 @@ var redis = builder.AddRedis("redis");
 var livekit = builder.AddLiveKitServer("livekit")
     .WithLiveKitServerRedis(redis);
 
-var api = builder.AddProject<Projects.Api>("api")
+var api = builder.AddDotnetProject(
+    "api", 
+    "../api/api.csproj")
     .WithLiveKitServerReference(livekit, includeCredentials: true)
     .WaitFor(livekit);
 ```
