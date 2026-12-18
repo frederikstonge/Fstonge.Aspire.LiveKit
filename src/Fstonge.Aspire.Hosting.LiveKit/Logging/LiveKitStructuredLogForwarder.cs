@@ -13,6 +13,7 @@ namespace Aspire.Hosting;
 internal sealed class LiveKitStructuredLogForwarder(
     IResource resource,
     ResourceLoggerService resourceLoggerService,
+    ResourceNotificationService resourceNotificationService,
     IConfiguration configuration,
     ILogger<LiveKitStructuredLogForwarder> logger) : BackgroundService
 {
@@ -34,18 +35,76 @@ internal sealed class LiveKitStructuredLogForwarder(
                 + "or ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL.");
         }
 
+        var headers = GetHeaders(configuration);
+        var protocol = GetProtocol(configuration, endpointValue!);
+        using var watchCancellation = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+        var forwarders = new Dictionary<string, Task>(StringComparer.Ordinal);
+
+        try
+        {
+            await foreach (var resourceEvent in resourceNotificationService.WatchAsync(watchCancellation.Token))
+            {
+                if (resourceEvent.Resource != resource || forwarders.ContainsKey(resourceEvent.ResourceId))
+                {
+                    continue;
+                }
+
+                forwarders.Add(resourceEvent.ResourceId, ForwardInstanceAsync(resourceEvent.ResourceId));
+            }
+        }
+        catch (OperationCanceledException) when (watchCancellation.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            await watchCancellation.CancelAsync();
+            await Task.WhenAll(forwarders.Values);
+        }
+
+        async Task ForwardInstanceAsync(string resourceId)
+        {
+            try
+            {
+                await ForwardLogsAsync(resourceId, endpoint, headers, protocol, watchCancellation.Token);
+            }
+            catch
+            {
+                await watchCancellation.CancelAsync();
+                throw;
+            }
+        }
+    }
+
+    private async Task ForwardLogsAsync(
+        string resourceId,
+        Uri endpoint,
+        string? headers,
+        OtlpExportProtocol protocol,
+        CancellationToken stoppingToken)
+    {
+        var resourcePrefix = resource.Name + "-";
+        var instanceId = resourceId.StartsWith(resourcePrefix, StringComparison.Ordinal)
+            ? resourceId[resourcePrefix.Length..]
+            : null;
+        var serviceName = instanceId is not null || resourceId == resource.Name ? resource.Name : resourceId;
+        var attributes = ResourceBuilder.CreateDefault().Build().Attributes
+            .Where(attribute => attribute.Key != "service.instance.id");
+        var resourceBuilder = ResourceBuilder.CreateEmpty()
+            .AddAttributes(attributes)
+            .AddService(serviceName, autoGenerateServiceInstanceId: false, serviceInstanceId: instanceId);
+
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddOpenTelemetry().WithLogging(
             logging =>
             {
                 logging.SetResourceBuilder(
-                    ResourceBuilder.CreateDefault().AddService(resource.Name));
+                    resourceBuilder);
                 logging.AddOtlpExporter(exporter =>
                 {
                     exporter.Endpoint = endpoint;
-                    exporter.Headers = GetHeaders(configuration);
-                    exporter.Protocol = GetProtocol(configuration, endpointValue!);
+                    exporter.Headers = headers;
+                    exporter.Protocol = protocol;
                 });
             },
             options =>
@@ -68,7 +127,7 @@ internal sealed class LiveKitStructuredLogForwarder(
         {
             try
             {
-                await foreach (var entries in resourceLoggerService.WatchAsync(resource).WithCancellation(stoppingToken))
+                await foreach (var entries in resourceLoggerService.WatchAsync(resourceId).WithCancellation(stoppingToken))
                 {
                     foreach (var entry in entries)
                     {

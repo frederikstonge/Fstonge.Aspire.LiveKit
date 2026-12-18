@@ -47,12 +47,14 @@ public static class LiveKitServiceLoggingExtensions
             resource.JsonLoggingEnabled = true;
             resource.Annotations.Add(new StructuredLogForwarderAnnotation());
 
-            resourceBuilder.ApplicationBuilder.Services.AddSingleton<IHostedService>(serviceProvider =>
+            // Start before Aspire's orchestrator, which can wait for resources or parameter input.
+            resourceBuilder.ApplicationBuilder.Services.Insert(0, ServiceDescriptor.Singleton<IHostedService>(serviceProvider =>
                 new LiveKitStructuredLogForwarder(
                     resource,
                     serviceProvider.GetRequiredService<ResourceLoggerService>(),
+                    serviceProvider.GetRequiredService<ResourceNotificationService>(),
                     serviceProvider.GetRequiredService<IConfiguration>(),
-                    serviceProvider.GetRequiredService<ILogger<LiveKitStructuredLogForwarder>>()));
+                    serviceProvider.GetRequiredService<ILogger<LiveKitStructuredLogForwarder>>())));
         }
 
         return resourceBuilder;
@@ -79,12 +81,13 @@ public static class LiveKitServiceLoggingExtensions
 
         resource.Annotations.Add(new StructuredLogForwarderAnnotation());
 
-        resourceBuilder.ApplicationBuilder.Services.AddSingleton<IHostedService>(serviceProvider =>
+        resourceBuilder.ApplicationBuilder.Services.Insert(0, ServiceDescriptor.Singleton<IHostedService>(serviceProvider =>
             new LiveKitStructuredLogForwarder(
                 resource,
                 serviceProvider.GetRequiredService<ResourceLoggerService>(),
+                serviceProvider.GetRequiredService<ResourceNotificationService>(),
                 serviceProvider.GetRequiredService<IConfiguration>(),
-                serviceProvider.GetRequiredService<ILogger<LiveKitStructuredLogForwarder>>()));
+                serviceProvider.GetRequiredService<ILogger<LiveKitStructuredLogForwarder>>())));
 
         return resourceBuilder;
     }

@@ -38,8 +38,9 @@ public sealed class LiveKitServiceLoggingExtensionsTests
             service => service.ServiceType == typeof(IHostedService)));
 
         using var serviceProvider = builder.Services.BuildServiceProvider();
-        var registration = builder.Services.Last(service =>
+        var registration = builder.Services.First(service =>
             service.ServiceType == typeof(IHostedService) && service.ImplementationFactory is not null);
+        Assert.Same(registration, builder.Services.First(service => service.ServiceType == typeof(IHostedService)));
         Assert.IsType<LiveKitStructuredLogForwarder>(registration.ImplementationFactory!(serviceProvider));
     }
 
@@ -56,8 +57,9 @@ public sealed class LiveKitServiceLoggingExtensionsTests
             service => service.ServiceType == typeof(IHostedService)));
 
         using var serviceProvider = builder.Services.BuildServiceProvider();
-        var registration = builder.Services.Last(service =>
+        var registration = builder.Services.First(service =>
             service.ServiceType == typeof(IHostedService) && service.ImplementationFactory is not null);
+        Assert.Same(registration, builder.Services.First(service => service.ServiceType == typeof(IHostedService)));
         Assert.IsType<LiveKitStructuredLogForwarder>(registration.ImplementationFactory!(serviceProvider));
     }
 
