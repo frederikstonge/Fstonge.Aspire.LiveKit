@@ -5,7 +5,7 @@
 | http | http | 7880 | 7880 | Registered | REST API, Webhooks, and /metrics |
 | ws | ws | 7880 | 7880 | Registered | Client WebRTC signaling & Agent connections |
 | rtc-tcp | tcp | 7881 | 7881 | Registered | ICE/TCP WebRTC fallback transport |
-| rtc-udp | udp | 7882 | 7882 | Registered | ICE/UDP WebRTC media multiplexer |
+| rtc-udp | udp | 7882 | 7882 | Registered unless range mode is selected | ICE/UDP WebRTC media multiplexer |
 | turn-udp | udp | Configurable (e.g. 3478) | Matches port | Registered via .WithLiveKitServerTurn(...) | Standard TURN over UDP |
 | turn-tls | tcp | Configurable (e.g. 5349) | Matches port | Registered via .WithLiveKitServerTurnTls(...) | Secure TURNS over TLS/TCP |
 
@@ -33,6 +33,6 @@
 | sip-udp | udp | 5060 | 5060 | Registered | SIP signaling over UDP |
 | sip-tcp | tcp | 5060 | 5060 | Registered | SIP signaling over TCP |
 | sip-tls | tcp | Configurable (e.g. 5061) | Matches port | Registered via .WithSipTls(...) | Encrypted SIP over TLS |
-| rtp | udp | Range (e.g. 10000-20000) | Matches range | Registered when port range specified | Audio/RTP media transport |
+| rtp-udp | udp | Range (e.g. 10000-20000) | Matches range | Registered only for a single-port range; otherwise publish the range in the deployment platform | Audio/RTP media transport |
 | health | http | Configurable | Matches port | Registered when healthPort specified | Health check endpoint |
 | prometheus | http | Configurable | Matches port | Registered when prometheusPort specified | Prometheus metrics |

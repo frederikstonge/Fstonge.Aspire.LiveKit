@@ -41,10 +41,15 @@ public static class LiveKitServiceLoggingExtensions
         ArgumentNullException.ThrowIfNull(resourceBuilder);
 
         var resource = resourceBuilder.Resource;
+        resource.JsonLoggingEnabled = true;
+        if (resourceBuilder.ApplicationBuilder.ExecutionContext.IsPublishMode)
+        {
+            return resourceBuilder;
+        }
+
         if (!resource.StructuredLogForwardingEnabled && !resource.Annotations.OfType<StructuredLogForwarderAnnotation>().Any())
         {
             resource.StructuredLogForwardingEnabled = true;
-            resource.JsonLoggingEnabled = true;
             resource.Annotations.Add(new StructuredLogForwarderAnnotation());
 
             // Start before Aspire's orchestrator, which can wait for resources or parameter input.
@@ -70,8 +75,16 @@ public static class LiveKitServiceLoggingExtensions
         var resource = resourceBuilder.Resource;
         if (resource is LiveKitContainerResource containerResource)
         {
-            containerResource.StructuredLogForwardingEnabled = true;
             containerResource.JsonLoggingEnabled = true;
+            if (resourceBuilder.ApplicationBuilder.ExecutionContext.IsRunMode)
+            {
+                containerResource.StructuredLogForwardingEnabled = true;
+            }
+        }
+
+        if (resourceBuilder.ApplicationBuilder.ExecutionContext.IsPublishMode)
+        {
+            return resourceBuilder;
         }
 
         if (resource.Annotations.OfType<StructuredLogForwarderAnnotation>().Any())

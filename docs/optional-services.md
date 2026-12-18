@@ -7,6 +7,7 @@ dashboard, these resources appear nested under their LiveKit server.
 For the core setup, see the [getting-started guide](getting-started.md). For
 all settings exposed by the package, see the
 [image configuration reference](image-configuration.md).
+For deployment networking, see the [deployment guide](deployment.md).
 
 ## Ingress
 

@@ -13,6 +13,15 @@ The repository contains three packages:
   `Livekit.Rtc.Dotnet` client and provides a factory for participant room
   connections.
 
+## Documentation
+
+- [Getting started](docs/getting-started.md)
+- [Deployment](docs/deployment.md)
+- [Optional services](docs/optional-services.md)
+- [LiveKit agents](docs/livekit-agents.md)
+- [Image configuration](docs/image-configuration.md)
+- [Ports](docs/ports.md)
+
 ## Getting started
 
 ### AppHost
@@ -100,6 +109,46 @@ Use `WithLiveKitServerTurnTls` to configure embedded TURN/TLS. Mount its certifi
 private key into the LiveKit container at the configured paths. Aspire's local
 port bindings do not configure public DNS, firewalls, TLS termination, or
 production load balancing.
+
+### Deployment configuration
+
+Use parameters for the public addresses returned to clients. These are separate
+from the Aspire endpoint used by Ingress, Egress, SIP, and agents:
+
+```csharp
+var publicUrl = builder.AddParameter("livekit-public-url");
+var publicWebSocketUrl = builder.AddParameter("livekit-public-ws-url");
+
+var livekit = builder.AddLiveKitServer("livekit", version: "<pinned-version>")
+    .WithLiveKitServerRedis(redis)
+    .WithLiveKitServerPublicUrls(publicUrl, publicWebSocketUrl)
+    .WithLiveKitServerConfiguration(c => c.Rtc.UseExternalIp = true);
+```
+
+Set the parameters to the externally reachable HTTP(S) API and WS(S) signaling
+URLs; use HTTPS and WSS for production. References added with
+`WithLiveKitServerReference` receive these public URLs, so configure trusted
+server applications to reach them as well. Companion services and agents use
+the internal Aspire endpoint instead. Configure DNS, TLS termination, public
+IP advertisement, firewall rules, and TCP/UDP routing for the selected target.
+Supply persistent API credentials through a deployment secret store and pin
+all service images. Generated API credentials are alphanumeric. If supplying
+your own, use single-line alphanumeric values: credentials are interpolated
+into YAML and characters such as quotes and backslashes are not escaped.
+
+The default server uses a single UDP mux port. To use a UDP media range
+instead, call `.WithLiveKitServerRtcPortRange(50000, 60000)`. This disables
+the mux endpoint; the deployment platform must publish and route the whole
+range. SIP RTP ranges also require platform-specific publishing. Aspire
+publishing alone does not provision this networking. Explicitly expose the
+required endpoints in the deployment target and inspect the resulting protocol
+and port mappings. See the [deployment guide](docs/deployment.md) for Aspire
+AppHost customization examples and platform-specific limitations.
+
+`WithStructuredLogs` forwards the AppHost's local resource log stream; it
+does not deploy a log forwarder or start one while publishing. Configure log
+collection on the deployment platform. Process-based agents are local
+executables; use an appropriately containerized agent for container deployment.
 
 ### .NET API service
 
@@ -255,10 +304,6 @@ Container image tags default to mutable `latest`. Pass explicit versions to
 The server, companion images, Aspire integration, and SDK wrapper can be
 versioned independently.
 
-See the [getting-started guide](docs/getting-started.md), the
-[optional services guide](docs/optional-services.md), the
-[agents guide](docs/livekit-agents.md), and the
-[image configuration reference](docs/image-configuration.md) for more detail.
 The [example AppHost](example/Fstonge.Aspire.LiveKit.Example.AppHost/AppHost.cs)
 shows a working setup.
 

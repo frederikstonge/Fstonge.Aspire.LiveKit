@@ -25,7 +25,8 @@ public sealed class LiveKitSipHostingExtensionsTests
 
         var image = Assert.Single(sip.Resource.Annotations.OfType<ContainerImageAnnotation>());
         var endpoints = sip.Resource.Annotations.OfType<EndpointAnnotation>().ToArray();
-        var yaml = await DistributedApplicationBuilderTestHost.GetEnvironmentValueAsync(sip.Resource, "SIP_CONFIG_BODY");
+        var environment = await DistributedApplicationBuilderTestHost.BuildEnvironmentAsync(sip.Resource);
+        var yaml = Assert.Single(environment, pair => pair.Key == "SIP_CONFIG_BODY").Value;
 
         Assert.Equal("livekit/sip", image.Image);
         Assert.Equal("v1.9.0", image.Tag);
@@ -40,6 +41,8 @@ public sealed class LiveKitSipHostingExtensionsTests
         Assert.Contains("tls:", yaml);
         Assert.Contains("cert_file: /certs/sip.crt", yaml);
         Assert.Contains("custom_setting: true", yaml);
+        Assert.Contains(environment, pair => pair.Key == "LIVEKIT_WS_URL"
+            && pair.Value == "ws://{livekit.bindings.http.host}:{livekit.bindings.http.port}");
         Assert.DoesNotContain("test-key", yaml);
         Assert.DoesNotContain("test-secret", yaml);
     }

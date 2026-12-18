@@ -30,6 +30,8 @@ public sealed class LiveKitEgressHostingExtensionsTests
         Assert.Contains("redis:", yaml);
         Assert.Contains(environment, pair => pair.Key == "LIVEKIT_API_KEY" && pair.Value == "{api-key.value}");
         Assert.Contains(environment, pair => pair.Key == "LIVEKIT_API_SECRET" && pair.Value == "{api-secret.value}");
+        Assert.Contains(environment, pair => pair.Key == "LIVEKIT_WS_URL"
+            && pair.Value == "ws://{livekit.bindings.http.host}:{livekit.bindings.http.port}");
         Assert.DoesNotContain("test-key", yaml);
         Assert.DoesNotContain("test-secret", yaml);
     }

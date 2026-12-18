@@ -125,6 +125,11 @@ agents. It also does not infer provider keys from the agent code: pass each
 required key explicitly using its `With...ApiKey` helper or configure the
 environment variable yourself.
 
+Agents use the server's internal Aspire endpoint even when public client URLs
+are configured with `WithLiveKitServerPublicUrls`. Process-based agents are
+local executables; container deployments need an agent image or Dockerfile.
+Structured log forwarding runs in the AppHost, not in deployed agents.
+
 ## Use the repository example
 
 The example AppHost has opt-in switches in

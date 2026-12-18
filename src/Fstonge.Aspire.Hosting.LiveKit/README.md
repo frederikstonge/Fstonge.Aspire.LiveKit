@@ -63,6 +63,16 @@ YamlDotNet serializes typed options and parses extension YAML. Additional YAML
 must be a single top-level mapping and cannot override settings managed by the
 integration.
 
+For deployment, configure public API and WebSocket URL parameters with
+`WithLiveKitServerPublicUrls`. Applications using `WithLiveKitServerReference`
+receive those URLs, while agents and companion services use the internal
+Aspire endpoint. The default RTC UDP mux can be replaced with
+`WithLiveKitServerRtcPortRange(start, end)`; publishing and routing the range,
+public DNS, TLS, firewall rules, and secrets are deployment-platform
+responsibilities. `WithStructuredLogs` forwards the local AppHost resource
+stream and does not deploy log collection. See the repository's
+[deployment configuration](../../README.md#deployment-configuration).
+
 No API key or secret arguments are required when calling `AddLiveKitServer(name)`.
 The server API key and secret are generated as secret Aspire parameters and,
 during local runs, persisted in the AppHost project's user secrets. You can
@@ -77,11 +87,13 @@ the application also needs API credentials:
 
 ```csharp
 var livekitUrl = builder.AddParameter("livekit-url");
+var livekitWebSocketUrl = builder.AddParameter("livekit-websocket-url");
 var livekitApiKey = builder.AddParameter("livekit-api-key", secret: true);
 var livekitApiSecret = builder.AddParameter("livekit-api-secret", secret: true);
 var livekit = builder.AddExternalLiveKitServer(
     "livekit",
     livekitUrl,
+    livekitWebSocketUrl,
     livekitApiKey,
     livekitApiSecret);
 

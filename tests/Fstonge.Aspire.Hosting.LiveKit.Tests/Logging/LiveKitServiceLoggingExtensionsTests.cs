@@ -64,6 +64,24 @@ public sealed class LiveKitServiceLoggingExtensionsTests
     }
 
     [Fact]
+    public void StructuredLogs_InPublishModeEnablesJsonWithoutStartingLocalForwarders()
+    {
+        var builder = DistributedApplication.CreateBuilder(["--AppHost:Operation=publish"]);
+        var livekit = builder.AddLiveKitServer("livekit");
+        var ingress = livekit.AddIngress("ingress", builder.AddRedis("redis"), "rtmp://example.test/live", "https://example.test/whip");
+        var agent = builder.AddContainer("agent", "example/agent");
+        var hostedServicesBefore = builder.Services.Count(service => service.ServiceType == typeof(IHostedService));
+
+        ingress.WithStructuredLogs();
+        agent.WithAgentStructuredLogs();
+
+        Assert.True(builder.ExecutionContext.IsPublishMode);
+        Assert.True(ingress.Resource.JsonLoggingEnabled);
+        Assert.False(ingress.Resource.StructuredLogForwardingEnabled);
+        Assert.Equal(hostedServicesBefore, builder.Services.Count(service => service.ServiceType == typeof(IHostedService)));
+    }
+
+    [Fact]
     public void ResourceSpecificLoggingWrappers_ConfigureEgressIngressAndAgentResources()
     {
         var builder = DistributedApplicationBuilderTestHost.CreateBuilder();

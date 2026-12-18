@@ -166,7 +166,7 @@ public static class LiveKitIngressHostingExtensions
         int whipUdpPort)
         where TResource : IResource, IResourceWithConnectionString =>
         ReferenceExpression.Create(
-            $"api_key: \"{server.ApiKey}\"\napi_secret: \"{server.ApiSecret}\"\nws_url: \"ws://{server.Name}:7880\"\n" +
+            $"api_key: \"{server.ApiKey}\"\napi_secret: \"{server.ApiSecret}\"\nws_url: \"{server.WebSocketUrl}\"\n" +
             $"{LiveKitRedisConfiguration.Create(redis)}" +
             $"rtmp_port: {rtmpPort.ToString(CultureInfo.InvariantCulture)}\n" +
             $"whip_port: {whipPort.ToString(CultureInfo.InvariantCulture)}\n" +

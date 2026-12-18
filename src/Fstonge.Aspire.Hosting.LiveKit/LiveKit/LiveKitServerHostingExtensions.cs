@@ -117,6 +117,68 @@ public static class LiveKitServerHostingExtensions
     }
 
     /// <summary>
+    /// Configures public URLs for applications that return LiveKit connection details to external clients.
+    /// Internal services and agents continue to use the server's Aspire endpoint.
+    /// </summary>
+    /// <param name="livekit">The LiveKit server resource builder.</param>
+    /// <param name="url">The parameter containing the public HTTP or HTTPS API URL.</param>
+    /// <param name="webSocketUrl">The parameter containing the public WebSocket URL.</param>
+    /// <returns>The LiveKit server resource builder.</returns>
+    [AspireExport]
+    public static IResourceBuilder<LiveKitServerResource> WithLiveKitServerPublicUrls(
+        this IResourceBuilder<LiveKitServerResource> livekit,
+        IResourceBuilder<ParameterResource> url,
+        IResourceBuilder<ParameterResource> webSocketUrl)
+    {
+        ArgumentNullException.ThrowIfNull(livekit);
+        ArgumentNullException.ThrowIfNull(url);
+        ArgumentNullException.ThrowIfNull(webSocketUrl);
+
+        livekit.Resource.PublicUrl = ReferenceExpression.Create($"{url}");
+        livekit.Resource.PublicWebSocketUrl = ReferenceExpression.Create($"{webSocketUrl}");
+        return livekit;
+    }
+
+    /// <summary>
+    /// Uses an RTC UDP port range instead of the single-port UDP mux.
+    /// The deployment platform must publish and route the entire range.
+    /// </summary>
+    /// <param name="livekit">The LiveKit server resource builder.</param>
+    /// <param name="start">The first UDP port in the range.</param>
+    /// <param name="end">The last UDP port in the range.</param>
+    /// <returns>The LiveKit server resource builder.</returns>
+    [AspireExport]
+    public static IResourceBuilder<LiveKitServerResource> WithLiveKitServerRtcPortRange(
+        this IResourceBuilder<LiveKitServerResource> livekit,
+        int start,
+        int end)
+    {
+        ArgumentNullException.ThrowIfNull(livekit);
+        if (start is < 1 or > 65535)
+        {
+            throw new ArgumentOutOfRangeException(nameof(start));
+        }
+        if (end < start || end > 65535)
+        {
+            throw new ArgumentOutOfRangeException(nameof(end));
+        }
+
+        livekit.WithLiveKitServerConfiguration(configuration =>
+        {
+            configuration.Rtc.PortRangeStart = start;
+            configuration.Rtc.PortRangeEnd = end;
+        });
+        livekit.Resource.UsesRtcPortRange = true;
+        var udpEndpoint = livekit.Resource.Annotations.OfType<EndpointAnnotation>()
+            .SingleOrDefault(endpoint => endpoint.Name == "rtc-udp");
+        if (udpEndpoint is not null)
+        {
+            livekit.Resource.Annotations.Remove(udpEndpoint);
+        }
+        return livekit;
+    }
+
+    /// <summary>
     /// Configures a Redis cache resource for LiveKit clustering and distributed coordination.
     /// </summary>
     /// <param name="livekit">The LiveKit server resource builder.</param>
@@ -163,6 +225,11 @@ public static class LiveKitServerHostingExtensions
             "ingress",
             "keys");
         ValidateServerRtcConfiguration(configurationNode, nameof(configure));
+        if (livekit.Resource.UsesRtcPortRange
+            && (configuration.Rtc.PortRangeStart is null || configuration.Rtc.PortRangeEnd is null))
+        {
+            throw new InvalidOperationException("Both RTC port range bounds must be configured when the UDP mux is disabled.");
+        }
         if (configurationNode.Children.Count == 0)
         {
             throw new InvalidOperationException("At least one LiveKit server configuration setting must be provided.");
@@ -292,8 +359,12 @@ public static class LiveKitServerHostingExtensions
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(livekit);
 
-        project.WithEnvironment("LIVEKIT_URL", livekit.Resource.Url);
-        project.WithEnvironment("LIVEKIT_WS_URL", livekit.Resource.WebSocketUrl);
+        project.WithEnvironment(context =>
+        {
+            var managedServer = livekit.Resource as LiveKitServerResource;
+            context.EnvironmentVariables["LIVEKIT_URL"] = managedServer?.PublicUrl ?? livekit.Resource.Url;
+            context.EnvironmentVariables["LIVEKIT_WS_URL"] = managedServer?.PublicWebSocketUrl ?? livekit.Resource.WebSocketUrl;
+        });
 
         if (includeCredentials)
         {
@@ -323,8 +394,13 @@ public static class LiveKitServerHostingExtensions
         var rtcConfiguration = new YamlMappingNode
         {
             { new YamlScalarNode("tcp_port"), new YamlScalarNode(resource.RtcTcpPort.ToString(CultureInfo.InvariantCulture)) },
-            { new YamlScalarNode("udp_port"), new YamlScalarNode(resource.RtcUdpPort.ToString(CultureInfo.InvariantCulture)) },
         };
+        if (!resource.UsesRtcPortRange)
+        {
+            rtcConfiguration.Add(
+                new YamlScalarNode("udp_port"),
+                new YamlScalarNode(resource.RtcUdpPort.ToString(CultureInfo.InvariantCulture)));
+        }
         if (resource.Configuration is { } serverConfiguration)
         {
             var configurationNode = LiveKitConfigurationYaml.CreateConfigurationNode(

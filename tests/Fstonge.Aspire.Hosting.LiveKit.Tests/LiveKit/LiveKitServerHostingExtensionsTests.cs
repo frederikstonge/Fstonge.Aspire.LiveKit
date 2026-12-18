@@ -122,6 +122,60 @@ public sealed class LiveKitServerHostingExtensionsTests
     }
 
     [Fact]
+    public async Task PublicUrls_AreUsedByClientsButNotByAgentsOrCompanionServices()
+    {
+        var builder = DistributedApplicationBuilderTestHost.CreateBuilder();
+        var redis = builder.AddRedis("redis");
+        var livekit = builder.AddLiveKitServer("livekit");
+        var client = builder.AddExecutable("api", "node", ".").WithLiveKitServerReference(livekit);
+        var agent = builder.AddExecutable("agent", "node", ".").WithLiveKitAgentReference(livekit);
+        var ingress = livekit.AddIngress("ingress", redis, "rtmp://example.test/live", "https://example.test/whip");
+        var egress = livekit.AddEgress("egress", redis);
+        var sip = livekit.AddSip("sip", redis);
+        var publicUrl = builder.AddParameter("livekit-public-url");
+        var publicWebSocketUrl = builder.AddParameter("livekit-public-ws-url");
+
+        livekit.WithLiveKitServerPublicUrls(publicUrl, publicWebSocketUrl);
+
+        var clientEnvironment = await DistributedApplicationBuilderTestHost.BuildEnvironmentAsync(client.Resource);
+        var agentEnvironment = await DistributedApplicationBuilderTestHost.BuildEnvironmentAsync(agent.Resource);
+        var egressEnvironment = await DistributedApplicationBuilderTestHost.BuildEnvironmentAsync(egress.Resource);
+        var sipEnvironment = await DistributedApplicationBuilderTestHost.BuildEnvironmentAsync(sip.Resource);
+        var ingressConfig = await DistributedApplicationBuilderTestHost.GetEnvironmentValueAsync(ingress.Resource, "INGRESS_CONFIG_BODY");
+
+        Assert.Contains(clientEnvironment, pair => pair.Key == "LIVEKIT_URL" && pair.Value == "{livekit-public-url.value}");
+        Assert.Contains(clientEnvironment, pair => pair.Key == "LIVEKIT_WS_URL" && pair.Value == "{livekit-public-ws-url.value}");
+        const string internalUrl = "ws://{livekit.bindings.http.host}:{livekit.bindings.http.port}";
+        Assert.Contains(agentEnvironment, pair => pair.Key == "LIVEKIT_WS_URL" && pair.Value == internalUrl);
+        Assert.Contains(egressEnvironment, pair => pair.Key == "LIVEKIT_WS_URL" && pair.Value == internalUrl);
+        Assert.Contains(sipEnvironment, pair => pair.Key == "LIVEKIT_WS_URL" && pair.Value == internalUrl);
+        Assert.Contains($"ws_url: \"{internalUrl}\"", ingressConfig);
+    }
+
+    [Fact]
+    public async Task WithLiveKitServerRtcPortRange_DisablesMuxAndEmitsRange()
+    {
+        var builder = DistributedApplicationBuilderTestHost.CreateBuilder();
+        var livekit = builder.AddLiveKitServer("livekit")
+            .WithLiveKitServerRtcPortRange(50000, 60000);
+
+        var yaml = await DistributedApplicationBuilderTestHost.GetEnvironmentValueAsync(livekit.Resource, "LIVEKIT_CONFIG");
+        var endpoints = livekit.Resource.Annotations.OfType<EndpointAnnotation>();
+        Assert.DoesNotContain(endpoints, endpoint => endpoint.Name == "rtc-udp");
+        Assert.Contains("port_range_start: 50000", yaml);
+        Assert.Contains("port_range_end: 60000", yaml);
+        Assert.DoesNotContain("udp_port:", yaml);
+        Assert.Throws<InvalidOperationException>(() => livekit.WithLiveKitServerConfiguration(configuration =>
+        {
+            configuration.Rtc.PortRangeStart = null;
+            configuration.Rtc.PortRangeEnd = null;
+        }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => livekit.WithLiveKitServerRtcPortRange(0, 60000));
+        Assert.Throws<ArgumentOutOfRangeException>(() => livekit.WithLiveKitServerRtcPortRange(50000, 49999));
+        Assert.Throws<ArgumentOutOfRangeException>(() => livekit.WithLiveKitServerRtcPortRange(50000, 65536));
+    }
+
+    [Fact]
     public async Task AddExternalLiveKit_UsesUrlParameterAndOptionalCredentialsWithoutAddingAContainer()
     {
         var builder = DistributedApplicationBuilderTestHost.CreateBuilder();

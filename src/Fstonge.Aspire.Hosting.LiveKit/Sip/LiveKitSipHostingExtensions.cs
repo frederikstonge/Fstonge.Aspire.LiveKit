@@ -100,7 +100,7 @@ public static class LiveKitSipHostingExtensions
         sip
             .WithEnvironment("LIVEKIT_API_KEY", livekit.Resource.ApiKey)
             .WithEnvironment("LIVEKIT_API_SECRET", livekit.Resource.ApiSecret)
-            .WithEnvironment("LIVEKIT_WS_URL", $"ws://{livekit.Resource.Name}:7880")
+            .WithEnvironment("LIVEKIT_WS_URL", livekit.Resource.WebSocketUrl)
             .WithEnvironment(context =>
                 context.EnvironmentVariables["SIP_CONFIG_BODY"] = CreateSipConfiguration(resource, redis));
 

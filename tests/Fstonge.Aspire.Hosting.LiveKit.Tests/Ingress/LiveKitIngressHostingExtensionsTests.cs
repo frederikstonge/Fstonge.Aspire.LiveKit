@@ -34,7 +34,7 @@ public sealed class LiveKitIngressHostingExtensionsTests
         Assert.Contains(endpoints, endpoint => endpoint.Name == "whip-udp" && endpoint.Protocol == ProtocolType.Udp);
         Assert.Contains("api_key: \"{api-key.value}\"", yaml);
         Assert.Contains("api_secret: \"{api-secret.value}\"", yaml);
-        Assert.Contains("ws_url: \"ws://livekit:7880\"", yaml);
+        Assert.Contains("ws_url: \"ws://{livekit.bindings.http.host}:{livekit.bindings.http.port}\"", yaml);
         Assert.Contains("redis:", yaml);
         Assert.Contains("rtmp_base_url: rtmps://example.test/live", await DistributedApplicationBuilderTestHost.GetEnvironmentValueAsync(livekit.Resource, "LIVEKIT_CONFIG"));
     }

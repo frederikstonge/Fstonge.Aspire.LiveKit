@@ -38,6 +38,10 @@ public sealed class LiveKitServerResource : LiveKitContainerResource, ILiveKitSe
     internal ReferenceExpression WebSocketUrl =>
         _webSocketUrl ?? throw new InvalidOperationException("The LiveKit server WebSocket URL has not been configured.");
 
+    internal ReferenceExpression? PublicUrl { get; set; }
+
+    internal ReferenceExpression? PublicWebSocketUrl { get; set; }
+
     internal void SetUrl(ReferenceExpression url) => _url = url;
 
     internal void SetWebSocketUrl(ReferenceExpression webSocketUrl) => _webSocketUrl = webSocketUrl;
@@ -59,6 +63,8 @@ public sealed class LiveKitServerResource : LiveKitContainerResource, ILiveKitSe
     internal int RtcTcpPort { get; }
 
     internal int RtcUdpPort { get; }
+
+    internal bool UsesRtcPortRange { get; set; }
 
     internal bool IsDevelopment { get; }
 

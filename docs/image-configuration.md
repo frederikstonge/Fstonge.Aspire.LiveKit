@@ -42,12 +42,11 @@ typed model and additional YAML.
 ```csharp
 var livekit = builder.AddLiveKitServer("livekit")
     .WithLiveKitServerRedis(redis)
+    .WithLiveKitServerRtcPortRange(50000, 60000)
     .WithLiveKitServerConfiguration(configuration =>
     {
         configuration.LogLevel = "info";
         configuration.Rtc.UseExternalIp = true;
-        configuration.Rtc.PortRangeStart = 50000;
-        configuration.Rtc.PortRangeEnd = 60000;
     })
     .WithLiveKitServerAdditionalConfiguration("""
         room:
@@ -108,7 +107,7 @@ custom semantic validation beyond protection of settings managed by Aspire.
 | Redis | `WithLiveKitServerRedis(redis)` | Required for distributed operation and shared with companion services |
 | Log level | `WithLiveKitServerConfiguration(c => c.LogLevel = ...)` | Optional upstream setting |
 | RTC external IP discovery | `c.Rtc.UseExternalIp` | Optional upstream setting |
-| RTC media UDP range | `c.Rtc.PortRangeStart` and `c.Rtc.PortRangeEnd` | Optional; configure both together, within `1`–`65535` |
+| RTC media UDP range | `WithLiveKitServerRtcPortRange(start, end)` | Disables the UDP mux; publish and route the full range in the deployment platform |
 | Embedded TURN/UDP | `WithLiveKitServerTurn(udpPort: ...)` | Optional; port defaults to `3478` |
 | Embedded TURN/TLS | `WithLiveKitServerTurnTls(domain, certificateFile, keyFile, tlsPort: ...)` | Optional; TLS port defaults to `5349`; mount certificate and key into the container |
 | Additional YAML | `WithLiveKitServerAdditionalConfiguration(yaml)` | Adds upstream settings not already managed by the integration |
@@ -121,6 +120,10 @@ trying to override them with additional YAML. The [LiveKit server deployment
 guide](https://docs.livekit.io/transport/self-hosting/deployment.md) and
 [upstream `config-sample.yaml`](https://github.com/livekit/livekit/blob/master/config-sample.yaml)
 document the full server configuration.
+
+Setting `c.Rtc.PortRangeStart` and `c.Rtc.PortRangeEnd` alone does not disable
+the default UDP mux, so LiveKit ignores those bounds. Use
+`WithLiveKitServerRtcPortRange` to select range mode.
 
 ## Ingress (`livekit/ingress`)
 
