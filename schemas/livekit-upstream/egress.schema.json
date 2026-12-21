@@ -93,6 +93,9 @@
         "participant_cpu_cost": {
           "type": "number"
         },
+        "room_composite_1080p60_cpu_cost": {
+          "type": "number"
+        },
         "room_composite_cpu_cost": {
           "type": "number"
         },
