@@ -228,6 +228,9 @@ public sealed class CPUCostConfig
     [YamlMember(Alias = "participant_cpu_cost")]
     public double? ParticipantCpuCost { get; set; }
 
+    [YamlMember(Alias = "room_composite_1080p60_cpu_cost")]
+    public double? RoomComposite1080p60CpuCost { get; set; }
+
     [YamlMember(Alias = "room_composite_cpu_cost")]
     public double? RoomCompositeCpuCost { get; set; }
 

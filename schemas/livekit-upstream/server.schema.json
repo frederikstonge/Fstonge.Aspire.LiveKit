@@ -1972,6 +1972,10 @@
         "stream_buffer_size": {
           "type": "integer",
           "x-yaml-omitempty": true
+        },
+        "wait_on_shutdown": {
+          "type": "boolean",
+          "x-yaml-omitempty": true
         }
       },
       "type": "object"

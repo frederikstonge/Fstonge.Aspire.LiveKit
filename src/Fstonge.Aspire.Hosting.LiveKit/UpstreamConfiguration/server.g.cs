@@ -1408,6 +1408,9 @@ public sealed class SignalRelayConfig
     [YamlMember(Alias = "stream_buffer_size")]
     public long? StreamBufferSize { get; set; }
 
+    [YamlMember(Alias = "wait_on_shutdown")]
+    public bool? WaitOnShutdown { get; set; }
+
 }
 
 public sealed class StartEgressRequest
