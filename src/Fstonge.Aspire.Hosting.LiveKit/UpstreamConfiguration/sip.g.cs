@@ -11,6 +11,9 @@ public sealed class LiveKitSipUpstreamConfiguration
     [YamlMember(Alias = "add_record_route")]
     public bool? AddRecordRoute { get; set; }
 
+    [YamlMember(Alias = "allow_private_destinations")]
+    public bool? AllowPrivateDestinations { get; set; }
+
     [YamlMember(Alias = "api_key")]
     public string? ApiKey { get; set; }
 

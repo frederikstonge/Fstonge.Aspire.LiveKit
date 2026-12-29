@@ -284,6 +284,9 @@
     "add_record_route": {
       "type": "boolean"
     },
+    "allow_private_destinations": {
+      "type": "boolean"
+    },
     "api_key": {
       "type": "string"
     },
